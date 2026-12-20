@@ -20,17 +20,17 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path "Winyl/src/pugixml", "temp_pugi" | Out-Null
           if (-not (Test-Path "Winyl/src/pugixml/pugixml.hpp")) {
-             = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String("aHR0cHM6Ly9naXRodWIuY29tL3pldXgvcHVnaXhtbC9yZWxlYXNlcy9kb3dubG9hZC92MS4xNC9wdWdpeG1sLTEuMTQuemlw"))
-            Invoke-WebRequest -Uri  -OutFile "temp_pugi/pugi.zip"
+            $u = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String("aHR0cHM6Ly9naXRodWIuY29tL3pldXgvcHVnaXhtbC9yZWxlYXNlcy9kb3dubG9hZC92MS4xNC9wdWdpeG1sLTEuMTQuemlw"))
+            Invoke-WebRequest -Uri $u -OutFile "temp_pugi/pugi.zip"
             Expand-Archive "temp_pugi/pugi.zip" -DestinationPath "temp_pugi/out" -Force
             Get-ChildItem -Path "temp_pugi/out" -Recurse -Include *.hpp,*.cpp | Copy-Item -Destination "Winyl/src/pugixml/" -Force
-             = Get-Content "Winyl/src/pugixml/pugiconfig.hpp" -Raw
-             =  -replace '//\s*#define PUGIXML_NO_XPATH', '#define PUGIXML_NO_XPATH'
-             =  -replace '//\s*#define PUGIXML_NO_STL', '#define PUGIXML_NO_STL'
-             =  -replace '//\s*#define PUGIXML_NO_EXCEPTIONS', '#define PUGIXML_NO_EXCEPTIONS'
-             =  -replace '//\s*#define PUGIXML_HEADER_ONLY', '#define PUGIXML_HEADER_ONLY'
-             =  -replace '//\s*#define PUGIXML_HAS_LONG_LONG', '#define PUGIXML_HAS_LONG_LONG'
-            Set-Content "Winyl/src/pugixml/pugiconfig.hpp" 
+            $cfg = Get-Content "Winyl/src/pugixml/pugiconfig.hpp" -Raw
+            $cfg = $cfg -replace '//\s*#define PUGIXML_NO_XPATH', '#define PUGIXML_NO_XPATH'
+            $cfg = $cfg -replace '//\s*#define PUGIXML_NO_STL', '#define PUGIXML_NO_STL'
+            $cfg = $cfg -replace '//\s*#define PUGIXML_NO_EXCEPTIONS', '#define PUGIXML_NO_EXCEPTIONS'
+            $cfg = $cfg -replace '//\s*#define PUGIXML_HEADER_ONLY', '#define PUGIXML_HEADER_ONLY'
+            $cfg = $cfg -replace '//\s*#define PUGIXML_HAS_LONG_LONG', '#define PUGIXML_HAS_LONG_LONG'
+            Set-Content "Winyl/src/pugixml/pugiconfig.hpp" $cfg
           }
 
       - name: Build Winyl x64 Release

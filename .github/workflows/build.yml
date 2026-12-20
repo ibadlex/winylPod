@@ -15,10 +15,23 @@ jobs:
       - name: Setup MSVC Build Tools
         uses: microsoft/setup-msbuild@v2
 
-      - name: Fix Include Paths
+      - name: Ensure pugixml headers
         shell: pwsh
         run: |
-          Get-ChildItem -Path "Winyl/src/pugixml" -Recurse -Include *.hpp,*.cpp | Copy-Item -Destination "Winyl/src/pugixml/" -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path "Winyl/src/pugixml", "temp_pugi" | Out-Null
+          if (-not (Test-Path "Winyl/src/pugixml/pugixml.hpp")) {
+             = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String("aHR0cHM6Ly9naXRodWIuY29tL3pldXgvcHVnaXhtbC9yZWxlYXNlcy9kb3dubG9hZC92MS4xNC9wdWdpeG1sLTEuMTQuemlw"))
+            Invoke-WebRequest -Uri  -OutFile "temp_pugi/pugi.zip"
+            Expand-Archive "temp_pugi/pugi.zip" -DestinationPath "temp_pugi/out" -Force
+            Get-ChildItem -Path "temp_pugi/out" -Recurse -Include *.hpp,*.cpp | Copy-Item -Destination "Winyl/src/pugixml/" -Force
+             = Get-Content "Winyl/src/pugixml/pugiconfig.hpp" -Raw
+             =  -replace '//\s*#define PUGIXML_NO_XPATH', '#define PUGIXML_NO_XPATH'
+             =  -replace '//\s*#define PUGIXML_NO_STL', '#define PUGIXML_NO_STL'
+             =  -replace '//\s*#define PUGIXML_NO_EXCEPTIONS', '#define PUGIXML_NO_EXCEPTIONS'
+             =  -replace '//\s*#define PUGIXML_HEADER_ONLY', '#define PUGIXML_HEADER_ONLY'
+             =  -replace '//\s*#define PUGIXML_HAS_LONG_LONG', '#define PUGIXML_HAS_LONG_LONG'
+            Set-Content "Winyl/src/pugixml/pugiconfig.hpp" 
+          }
 
       - name: Build Winyl x64 Release
         run: msbuild Winyl.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0

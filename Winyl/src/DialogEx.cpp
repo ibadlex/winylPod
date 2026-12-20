@@ -1,4 +1,4 @@
-/*  This file is part of Winyl Player source code.
+﻿/*  This file is part of Winyl Player source code.
     Copyright (C) 2008-2018, Alex Kras. <winylplayer@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
@@ -124,6 +124,7 @@ INT_PTR DialogEx::MainDialogProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
 		dialogEx->thisWnd = hDlg;
 		dialogEx->thisParentWnd = ::GetParent(hDlg);
 		dialogEx->CenterDialog(dialogEx->thisWnd, dialogEx->thisParentWnd);
+		if (futureWin) futureWin->EnableWin11DarkGlass(hDlg, true, true);
 
 		return dialogEx->DialogProc(hDlg, message, wParam, lParam);
 	}

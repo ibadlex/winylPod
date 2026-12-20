@@ -1,4 +1,4 @@
-/*  This file is part of Winyl Player source code.
+﻿/*  This file is part of Winyl Player source code.
     Copyright (C) 2008-2018, Alex Kras. <winylplayer@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
@@ -53,7 +53,7 @@ bool WindowEx::CreateClassWindow(HWND parent, WCHAR* className, DWORD style, DWO
 		wcex.hIcon			= icon;
 		wcex.hIconSm        = iconSm;
 		wcex.hCursor		= ::LoadCursorW(NULL, IDC_ARROW);
-		wcex.hbrBackground  = ::CreateSolidBrush(RGB(255, 255, 255));//(HBRUSH)(COLOR_WINDOW + 1);
+		wcex.hbrBackground  = ::CreateSolidBrush(RGB(22, 22, 26));//(HBRUSH)(COLOR_WINDOW + 1);
 		wcex.lpszMenuName	= NULL;
 		wcex.lpszClassName	= className;
 
@@ -65,6 +65,7 @@ bool WindowEx::CreateClassWindow(HWND parent, WCHAR* className, DWORD style, DWO
 	
 	if (thisWnd == NULL)
 		return false;
+	if (futureWin) futureWin->EnableWin11DarkGlass(thisWnd, true, true);
 
 /*	thisParentWnd = parent;
 

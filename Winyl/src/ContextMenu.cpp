@@ -1,4 +1,4 @@
-/*  This file is part of Winyl Player source code.
+﻿/*  This file is part of Winyl Player source code.
     Copyright (C) 2008-2018, Alex Kras. <winylplayer@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
@@ -48,7 +48,6 @@ void ContextMenu::FillMenu()
 	lyricsMenu      = ::CreatePopupMenu();
 	lyricsMenuFont  = ::CreatePopupMenu();
 	lyricsMenuAlign = ::CreatePopupMenu();
-	lyricsMenuProv  = ::CreatePopupMenu();
 
 	FillMainMenu();
 	FillTrayMenu();
@@ -100,7 +99,6 @@ void ContextMenu::FillMainMenu()
 	::AppendMenu(mainMenu, MF_STRING|MF_POPUP, (UINT_PTR)mainMenuOpen, lang->GetLine(Lang::MainMenu, 3));
 	::AppendMenu(mainMenuOpen, MF_STRING, ID_MENU_OPEN_FILE, (lang->GetLineS(Lang::MainMenu, 4) + L"\t Ctrl+O").c_str());
 	::AppendMenu(mainMenuOpen, MF_STRING, ID_MENU_OPEN_FOLDER, (lang->GetLineS(Lang::MainMenu, 5) + L"\t Ctrl+L").c_str());
-	::AppendMenu(mainMenuOpen, MF_STRING, ID_MENU_OPEN_URL, (lang->GetLineS(Lang::MainMenu, 6) + L"\t Ctrl+U").c_str());
 	
 	::AppendMenu(mainMenu, MF_STRING, ID_MENU_OPEN_PLAYLIST, lang->GetLine(Lang::MainMenu, 7));
 
@@ -252,12 +250,7 @@ void ContextMenu::FillLyricsMenu()
 	::AppendMenu(lyricsMenu, MF_STRING, ID_MENU_LYRICS_SAVE, lang->GetLine(Lang::LyricsMenu, 6));
 	::AppendMenu(lyricsMenu, MF_SEPARATOR, NULL, NULL);
 
-	::AppendMenu(lyricsMenu, MF_STRING|MF_POPUP, (UINT_PTR)lyricsMenuProv, lang->GetLine(Lang::LyricsMenu, 7));
-	::AppendMenu(lyricsMenu, MF_STRING, ID_MENU_LYRICS_GOOGLE, lang->GetLine(Lang::LyricsMenu, 9));
-	::AppendMenu(lyricsMenuProv, MF_STRING, ID_MENU_LYRICS_PROV_OFF, lang->GetLine(Lang::LyricsMenu, 8));
-	::AppendMenu(lyricsMenuProv, MF_SEPARATOR, NULL, NULL);
 	for (int i = 0; i < LyricsLoader::GetLyricsProviderCount(); i++)
-		::AppendMenu(lyricsMenuProv, MF_STRING, ID_MENU_LYRICS_PROV_1 + i, LyricsLoader::GetLyricsProvider(i));
 
 	::AppendMenu(lyricsMenu, MF_SEPARATOR, NULL, NULL);
 	::AppendMenu(lyricsMenu, MF_STRING|MF_POPUP, (UINT_PTR)lyricsMenuAlign, lang->GetLine(Lang::LyricsMenu, 10));
@@ -550,14 +543,10 @@ void ContextMenu::CheckLyricsFontBold(bool bold)
 
 void ContextMenu::CheckLyricsProvider(int provider)
 {
-	::CheckMenuItem(lyricsMenuProv, ID_MENU_LYRICS_PROV_OFF, MF_BYCOMMAND|MF_UNCHECKED);
 	for (int i = 0; i < LyricsLoader::GetLyricsProviderCount(); i++)
-		::CheckMenuItem(lyricsMenuProv, ID_MENU_LYRICS_PROV_1 + i, MF_BYCOMMAND|MF_UNCHECKED);
 
 	if (provider == -1)
-		::CheckMenuItem(lyricsMenuProv, ID_MENU_LYRICS_PROV_OFF, MF_BYCOMMAND|MF_CHECKED);
 	else if (provider > -1)
-		::CheckMenuItem(lyricsMenuProv, ID_MENU_LYRICS_PROV_1 + provider, MF_BYCOMMAND|MF_CHECKED);
 }
 
 void ContextMenu::SetLyricsSource(int source)

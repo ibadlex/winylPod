@@ -1,4 +1,4 @@
-/*  This file is part of Winyl Player source code.
+﻿/*  This file is part of Winyl Player source code.
     Copyright (C) 2008-2018, Alex Kras. <winylplayer@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
@@ -436,4 +436,32 @@ HRESULT FutureWin::SetCurrentProcessExplicitAppUserModelID(__in  PCWSTR AppID)
 		return E_FAIL;
 
 	return funcSetCurrentProccesAppID(AppID);
+}
+
+void FutureWin::EnableAppDarkMenus()
+{
+if (!libUxTheme) return;
+typedef int (WINAPI* fnSetPreferredAppMode)(int appMode);
+fnSetPreferredAppMode SetPreferredAppMode = (fnSetPreferredAppMode)::GetProcAddress(libUxTheme, MAKEINTRESOURCEA(135));
+if (SetPreferredAppMode)
+SetPreferredAppMode(2);
+}
+
+void FutureWin::EnableWin11DarkGlass(HWND hwnd, bool enableAcrylic, bool roundCorners)
+{
+if (!hwnd || !funcDwmSetWindowAttribute) return;
+BOOL dark = TRUE;
+funcDwmSetWindowAttribute(hwnd, 20, &dark, sizeof(dark));
+if (roundCorners)
+{
+DWORD corner = 2;
+funcDwmSetWindowAttribute(hwnd, 33, &corner, sizeof(corner));
+}
+if (enableAcrylic)
+{
+MARGINS margins = { -1, -1, -1, -1 };
+DwmExtendFrameIntoClientArea(hwnd, &margins);
+DWORD backdrop = 3;
+funcDwmSetWindowAttribute(hwnd, 38, &backdrop, sizeof(backdrop));
+}
 }

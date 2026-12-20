@@ -1,4 +1,4 @@
-/*  This file is part of Winyl Player source code.
+﻿/*  This file is part of Winyl Player source code.
     Copyright (C) 2008-2018, Alex Kras. <winylplayer@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
@@ -77,6 +77,8 @@ class FutureWin
 		inline bool IsEightOrLater() {return isEightOrLater;}
 
 		void ThemeChanged();
+		void EnableWin11DarkGlass(HWND hwnd, bool enableAcrylic = true, bool roundCorners = true);
+		void EnableAppDarkMenus();
 		HTHEME handleTheme;
 		bool IsTheme() {return (handleTheme ? true : false);}
 

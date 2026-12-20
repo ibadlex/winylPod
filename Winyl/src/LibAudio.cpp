@@ -1,4 +1,4 @@
-/*  This file is part of Winyl Player source code.
+﻿/*  This file is part of Winyl Player source code.
     Copyright (C) 2008-2018, Alex Kras. <winylplayer@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
@@ -868,16 +868,8 @@ HSTREAM LibAudio::OpenMediaFile(const std::wstring& file, QWORD* outByteLength, 
 
 HSTREAM LibAudio::OpenMediaURL(const std::wstring& url, int* outError)
 {
-	HSTREAM streamFile = NULL;
-	if (bassDriver == 0)
-		streamFile = BASS_StreamCreateURL((char*)url.c_str(), 0, BASS_UNICODE|BASS_STREAM_BLOCK|BASS_STREAM_DECODE|dwSampleEx, NULL, 0);
-	else
-		streamFile = BASS_StreamCreateURL((char*)url.c_str(), 0, BASS_UNICODE|BASS_STREAM_BLOCK|BASS_STREAM_DECODE|BASS_SAMPLE_FLOAT, NULL, 0);
-
-	if (streamFile == NULL && outError)
-		*outError = BASS_ErrorGetCode();
-
-	return streamFile;
+if (outError) *outError = BASS_ERROR_NONET;
+return NULL;
 }
 
 void LibAudio::FreePreload()

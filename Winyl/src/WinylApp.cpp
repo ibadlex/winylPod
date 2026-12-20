@@ -1,4 +1,4 @@
-/*  This file is part of Winyl Player source code.
+﻿/*  This file is part of Winyl Player source code.
     Copyright (C) 2008-2018, Alex Kras. <winylplayer@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
@@ -167,6 +167,7 @@ void WinylApp::Init()
 
 	// Init Future Windows Versions module
 	futureWin = new FutureWin();
+	futureWin->EnableAppDarkMenus();
 
 	// Init Gdiplus
 	//Gdiplus::GdiplusStartupInput gdiplusStartupInput;

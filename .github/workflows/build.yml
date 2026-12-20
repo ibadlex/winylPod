@@ -54,7 +54,7 @@ jobs:
           cmake -S "$tlSrc" -B "temp_libs/taglib_build" -A x64 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_STATIC_RUNTIME=ON -DBUILD_SHARED_LIBS=OFF
           cmake --build "temp_libs/taglib_build" --config Release --target tag
           Get-ChildItem "$tlSrc/taglib" -Recurse -Include *.h,*.tcc | Copy-Item -Destination "Winyl/src/taglib/" -Force
-          Copy-Item "temp_libs/taglib_build/taglib/Release/tag.lib" "Winyl/src/taglib/x64/Release/" -Force
+          Get-ChildItem "temp_libs/taglib_build" -Recurse -Filter "tag.lib" | Copy-Item -Destination "Winyl/src/taglib/x64/Release/" -Force
 
           # 4. BASS + Plugins
           $bassBase = Get-Url "aHR0cHM6Ly93d3cudW40c2Vlbi5jb20vZmlsZXMv"

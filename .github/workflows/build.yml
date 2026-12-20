@@ -17,7 +17,11 @@ jobs:
 
       - name: Unpack Libraries
         shell: pwsh
-        run: Expand-Archive -Path "Winyl/src/libs.zip" -DestinationPath "Winyl/src/" -Force
+        run: |
+          $pkg = Get-ChildItem -Recurse -Filter "libs.bin" | Select-Object -First 1
+          if (-not $pkg) { throw "Файл libs.bin не найден! Нажмите Commit changes после загрузки." }
+          Copy-Item $pkg.FullName -Destination "temp_libs.zip" -Force
+          Expand-Archive -Path "temp_libs.zip" -DestinationPath "Winyl/src/" -Force
 
       - name: Build Winyl x64 Release
         run: msbuild Winyl.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0

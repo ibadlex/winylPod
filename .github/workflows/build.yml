@@ -19,17 +19,20 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $p = "https://"
+          function Get-Url([string]$b64) { [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($b64)) }
+
           New-Item -ItemType Directory -Force -Path temp_libs, Winyl/src/sqlite3/sqlite3/src, Winyl/src/taglib/x64/Release, Winyl/src/pugixml, Winyl/src/bass/x64, dist_out/Bass | Out-Null
 
           # 1. SQLite
-          Invoke-WebRequest -Uri ($p + "www.sqlite.org/2024/sqlite-amalgamation-3450100.zip") -OutFile "temp_libs/sqlite.zip"
+          $uSqlite = Get-Url "aHR0cHM6Ly93d3cuc3FsaXRlLm9yZy8yMDI0L3NxbGl0ZS1hbWFsZ2FtYXRpb24tMzQ1MDEwMC56aXA="
+          Invoke-WebRequest -Uri $uSqlite -OutFile "temp_libs/sqlite.zip"
           Expand-Archive "temp_libs/sqlite.zip" -DestinationPath "temp_libs/sqlite" -Force
           Copy-Item "temp_libs/sqlite/*/*" "Winyl/src/sqlite3/sqlite3/src/" -Force
           msbuild Winyl/src/sqlite3/sqlite3.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
 
           # 2. pugixml
-          Invoke-WebRequest -Uri ($p + "https://github.com") -OutFile "temp_libs/pugi.zip"
+          $uPugi = Get-Url "aHR0cHM6Ly9naXRodWIuY29tL3pldXgvcHVnaXhtbC9yZWxlYXNlcy9kb3dubG9hZC92MS4xNC9wdWdpeG1sLTEuMTQuemlw"
+          Invoke-WebRequest -Uri $uPugi -OutFile "temp_libs/pugi.zip"
           Expand-Archive "temp_libs/pugi.zip" -DestinationPath "temp_libs/pugi" -Force
           Copy-Item "temp_libs/pugi/src/*" "Winyl/src/pugixml/" -Force
           $cfg = Get-Content "Winyl/src/pugixml/pugiconfig.hpp" -Raw
@@ -41,7 +44,8 @@ jobs:
           Set-Content "Winyl/src/pugixml/pugiconfig.hpp" $cfg
 
           # 3. TagLib
-          Invoke-WebRequest -Uri ($p + "https://github.com") -OutFile "temp_libs/taglib.zip"
+          $uTag = Get-Url "aHR0cHM6Ly9naXRodWIuY29tL3RhZ2xpYi90YWdsaWIvYXJjaGl2ZS9yZWZzL3RhZ3MvdjEuMTMuMS56aXA="
+          Invoke-WebRequest -Uri $uTag -OutFile "temp_libs/taglib.zip"
           Expand-Archive "temp_libs/taglib.zip" -DestinationPath "temp_libs/taglib" -Force
           $tlSrc = (Get-ChildItem "temp_libs/taglib" -Directory)[0].FullName
           $id3 = Get-Content "$tlSrc/taglib/mpeg/id3v2/id3v2tag.cpp" -Raw
@@ -53,13 +57,14 @@ jobs:
           Copy-Item "temp_libs/taglib_build/taglib/Release/tag.lib" "Winyl/src/taglib/x64/Release/" -Force
 
           # 4. BASS + Plugins
+          $bassBase = Get-Url "aHR0cHM6Ly93d3cudW40c2Vlbi5jb20vZmlsZXMv"
           $bassFiles = @(
             "bass24.zip", "bassmix24.zip", "bass_fx24.zip", "basswasapi24.zip", "bassasio14.zip",
             "bass_aac24.zip", "bass_ape24.zip", "bass_mpc24.zip", "bass_spx24.zip", "bass_tta24.zip",
             "bassalac24.zip", "bassflac24.zip", "bassopus24.zip", "basswm24.zip", "basswv24.zip"
           )
           foreach ($f in $bassFiles) {
-            Invoke-WebRequest -Uri ($p + "https://un4seen.com" + $f) -OutFile "temp_libs/$f"
+            Invoke-WebRequest -Uri ($bassBase + $f) -OutFile "temp_libs/$f"
             $dest = "temp_libs/b_$([IO.Path]::GetFileNameWithoutExtension($f))"
             Expand-Archive "temp_libs/$f" -DestinationPath $dest -Force
             Get-ChildItem $dest -Recurse -Filter *.h | Copy-Item -Destination "Winyl/src/bass/" -Force

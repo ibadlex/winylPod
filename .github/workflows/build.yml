@@ -34,7 +34,7 @@ jobs:
           $uPugi = Get-Url "aHR0cHM6Ly9naXRodWIuY29tL3pldXgvcHVnaXhtbC9yZWxlYXNlcy9kb3dubG9hZC92MS4xNC9wdWdpeG1sLTEuMTQuemlw"
           Invoke-WebRequest -Uri $uPugi -OutFile "temp_libs/pugi.zip"
           Expand-Archive "temp_libs/pugi.zip" -DestinationPath "temp_libs/pugi" -Force
-          Copy-Item "temp_libs/pugi/src/*" "Winyl/src/pugixml/" -Force
+          Get-ChildItem "temp_libs/pugi" -Recurse -Include *.hpp,*.cpp | Copy-Item -Destination "Winyl/src/pugixml/" -Force
           $cfg = Get-Content "Winyl/src/pugixml/pugiconfig.hpp" -Raw
           $cfg = $cfg -replace '//\s*#define PUGIXML_NO_XPATH', '#define PUGIXML_NO_XPATH'
           $cfg = $cfg -replace '//\s*#define PUGIXML_NO_STL', '#define PUGIXML_NO_STL'

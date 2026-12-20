@@ -15,6 +15,11 @@ jobs:
       - name: Setup MSVC Build Tools
         uses: microsoft/setup-msbuild@v2
 
+      - name: Fix Include Paths
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path "Winyl/src/pugixml" -Recurse -Include *.hpp,*.cpp | Copy-Item -Destination "Winyl/src/pugixml/" -Force -ErrorAction SilentlyContinue
+
       - name: Build Winyl x64 Release
         run: msbuild Winyl.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0
 

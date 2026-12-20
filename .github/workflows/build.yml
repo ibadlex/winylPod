@@ -56,25 +56,29 @@ jobs:
           Get-ChildItem -Path "$tlSrc/taglib" -Recurse -Include *.h,*.tcc | Copy-Item -Destination "Winyl/src/taglib/" -Force
           Get-ChildItem -Path "temp_libs/taglib_build" -Recurse -Filter "tag.lib" | Copy-Item -Destination "Winyl/src/taglib/x64/Release/" -Force
 
-          # 4. BASS + Plugins
-          $bassBase = Get-Url "aHR0cHM6Ly93d3cudW40c2Vlbi5jb20vZmlsZXMv"
-          $bassFiles = @(
-            "bass24.zip", "bassmix24.zip", "bass_fx24.zip", "basswasapi24.zip", "bassasio14.zip",
-            "bass_aac24.zip", "bass_ape24.zip", "bass_mpc24.zip", "bass_spx24.zip", "bass_tta24.zip",
-            "bassalac24.zip", "bassflac24.zip", "bassopus24.zip", "basswm24.zip", "basswv24.zip"
-          )
-          foreach ($f in $bassFiles) {
-            Invoke-WebRequest -Uri ($bassBase + $f) -OutFile "temp_libs/$f"
-            $dest = "temp_libs/b_$([IO.Path]::GetFileNameWithoutExtension($f))"
-            Expand-Archive "temp_libs/$f" -DestinationPath $dest -Force
-            Get-ChildItem -Path $dest -Recurse -Filter *.h | Copy-Item -Destination "Winyl/src/bass/" -Force
-            Get-ChildItem -Path $dest -Recurse -Filter *.lib | Where-Object { $_.FullName -match '\\x64\\' } | Copy-Item -Destination "Winyl/src/bass/x64/" -Force
-            Get-ChildItem -Path $dest -Recurse -Filter *.dll | Where-Object { $_.FullName -match '\\x64\\' } | ForEach-Object {
-              if ($_.Name -in @("bass.dll","bassmix.dll","bass_fx.dll","basswasapi.dll","bassasio.dll")) {
-                Copy-Item $_.FullName -Destination "dist_out/" -Force
-              } else {
-                Copy-Item $_.FullName -Destination "dist_out/Bass/" -Force
+          # 4. BASS + Plugins (автопоиск актуальных версий со страницы un4seen)
+          $bassSite = Get-Url "aHR0cHM6Ly93d3cudW40c2Vlbi5jb20v"
+          $html = (Invoke-WebRequest -Uri $bassSite -UseBasicParsing).Content
+          $prefixes = @("bass24", "bassmix24", "bass_fx24", "basswasapi24", "bassasio", "bass_aac", "bass_ape", "bass_mpc", "bass_spx", "bass_tta", "bassalac", "bassflac", "bassopus", "basswm", "basswv")
+          foreach ($pref in $prefixes) {
+            $m = [regex]::Match($html, "files/($pref[0-9a-zA-Z_-]*\.zip)")
+            $relPath = if ($m.Success) { $m.Value } else { "files/$($pref)24.zip" }
+            try {
+              $outZip = "temp_libs/$($pref).zip"
+              Invoke-WebRequest -Uri ($bassSite + $relPath) -OutFile $outZip
+              $dest = "temp_libs/b_$pref"
+              Expand-Archive $outZip -DestinationPath $dest -Force
+              Get-ChildItem -Path $dest -Recurse -Filter *.h | Copy-Item -Destination "Winyl/src/bass/" -Force
+              Get-ChildItem -Path $dest -Recurse -Filter *.lib | Where-Object { $_.FullName -match '\\x64\\' } | Copy-Item -Destination "Winyl/src/bass/x64/" -Force
+              Get-ChildItem -Path $dest -Recurse -Filter *.dll | Where-Object { $_.FullName -match '\\x64\\' } | ForEach-Object {
+                if ($_.Name -in @("bass.dll","bassmix.dll","bass_fx.dll","basswasapi.dll","bassasio.dll")) {
+                  Copy-Item $_.FullName -Destination "dist_out/" -Force
+                } else {
+                  Copy-Item $_.FullName -Destination "dist_out/Bass/" -Force
+                }
               }
+            } catch {
+              Write-Warning "Skipped optional plugin: $relPath"
             }
           }
 

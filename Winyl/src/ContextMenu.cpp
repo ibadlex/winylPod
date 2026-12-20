@@ -276,7 +276,7 @@ void ContextMenu::CheckLyricsProvider(int provider) {}
 
 void ContextMenu::SetLyricsSource(int source)
 {
-std::wstring sourceString = lang->GetLine(Lang::LyricsMenu, 0) + L" ";
+std::wstring sourceString = lang->GetLineS(Lang::LyricsMenu, 0) + L" ";
 if (source == 0) sourceString += lang->GetLineS(Lang::LyricsMenu, 1);
 else if (source == 1) sourceString += lang->GetLineS(Lang::LyricsMenu, 2);
 else if (source == 2) sourceString += lang->GetLineS(Lang::LyricsMenu, 3);
@@ -313,3 +313,4 @@ CRect rc = d->rcItem; ::DrawIconEx(d->hDC, rc.left + (rc.Width() > 16 ? (rc.Widt
 ::DestroyIcon(ic); return true;
 } } return false;
 }
+

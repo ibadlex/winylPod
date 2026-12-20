@@ -15,13 +15,13 @@ jobs:
       - name: Setup MSVC Build Tools
         uses: microsoft/setup-msbuild@v2
 
-      - name: Download and Prepare All 3rd-Party Libraries
+      - name: Prepare SQLite, pugixml and TagLib
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           function Get-Url([string]$b64) { [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($b64)) }
 
-          New-Item -ItemType Directory -Force -Path temp_libs, Winyl/src/sqlite3/sqlite3/src, Winyl/src/taglib/x64/Release, Winyl/src/pugixml, Winyl/src/bass/x64, dist_out/Bass | Out-Null
+          New-Item -ItemType Directory -Force -Path temp_libs, Winyl/src/sqlite3/sqlite3/src, Winyl/src/taglib/x64/Release, Winyl/src/pugixml, dist_out/Bass | Out-Null
 
           # 1. SQLite
           $uSqlite = Get-Url "aHR0cHM6Ly93d3cuc3FsaXRlLm9yZy8yMDI0L3NxbGl0ZS1hbWFsZ2FtYXRpb24tMzQ1MDEwMC56aXA="
@@ -56,20 +56,6 @@ jobs:
           Get-ChildItem -Path "$tlSrc/taglib" -Recurse -Include *.h,*.tcc | Copy-Item -Destination "Winyl/src/taglib/" -Force
           Get-ChildItem -Path "temp_libs/taglib_build" -Recurse -Filter "tag.lib" | Copy-Item -Destination "Winyl/src/taglib/x64/Release/" -Force
 
-          # 4. BASS + Plugins (с зеркала GitHub)
-          $uBassRepo = Get-Url "aHR0cHM6Ly9naXRodWIuY29tL1JvYmluU29ubmVuYmVyZy9iYXNzL2FyY2hpdmUvcmVmcy9oZWFkcy9tYXN0ZXIuemlw"
-          Invoke-WebRequest -Uri $uBassRepo -OutFile "temp_libs/bass_all.zip"
-          Expand-Archive "temp_libs/bass_all.zip" -DestinationPath "temp_libs/bass_all" -Force
-          Get-ChildItem -Path "temp_libs/bass_all" -Recurse -Filter *.h | Copy-Item -Destination "Winyl/src/bass/" -Force
-          Get-ChildItem -Path "temp_libs/bass_all" -Recurse -Filter *.lib | Where-Object { $_.FullName -match 'x64|win64' } | Copy-Item -Destination "Winyl/src/bass/x64/" -Force
-          Get-ChildItem -Path "temp_libs/bass_all" -Recurse -Filter *.dll | Where-Object { $_.FullName -match 'x64|win64' } | ForEach-Object {
-            if ($_.Name -in @("bass.dll","bassmix.dll","bass_fx.dll","basswasapi.dll","bassasio.dll")) {
-              Copy-Item $_.FullName -Destination "dist_out/" -Force
-            } else {
-              Copy-Item $_.FullName -Destination "dist_out/Bass/" -Force
-            }
-          }
-
       - name: Build Winyl x64 Release
         run: msbuild Winyl.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0
 
@@ -85,4 +71,3 @@ jobs:
         with:
           name: Winyl-Local-Dark-Portable-x64
           path: dist_out/
-

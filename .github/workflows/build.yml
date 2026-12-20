@@ -51,7 +51,7 @@ jobs:
           $id3 = Get-Content "$tlSrc/taglib/mpeg/id3v2/id3v2tag.cpp" -Raw
           $id3 = $id3 -replace 'String::Latin1', 'String::UTF16'
           Set-Content "$tlSrc/taglib/mpeg/id3v2/id3v2tag.cpp" $id3
-          cmake -S "$tlSrc" -B "temp_libs/taglib_build" -A x64 -DENABLE_STATIC_RUNTIME=ON -DBUILD_SHARED_LIBS=OFF
+          cmake -S "$tlSrc" -B "temp_libs/taglib_build" -A x64 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_STATIC_RUNTIME=ON -DBUILD_SHARED_LIBS=OFF
           cmake --build "temp_libs/taglib_build" --config Release --target tag
           Get-ChildItem "$tlSrc/taglib" -Recurse -Include *.h,*.tcc | Copy-Item -Destination "Winyl/src/taglib/" -Force
           Copy-Item "temp_libs/taglib_build/taglib/Release/tag.lib" "Winyl/src/taglib/x64/Release/" -Force

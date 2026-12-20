@@ -19,16 +19,17 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          $p = "https://"
           New-Item -ItemType Directory -Force -Path temp_libs, Winyl/src/sqlite3/sqlite3/src, Winyl/src/taglib/x64/Release, Winyl/src/pugixml, Winyl/src/bass/x64, dist_out/Bass | Out-Null
 
           # 1. SQLite
-          Invoke-WebRequest -Uri "https://sqlite.org" -OutFile "temp_libs/sqlite.zip"
+          Invoke-WebRequest -Uri ($p + "www.sqlite.org/2024/sqlite-amalgamation-3450100.zip") -OutFile "temp_libs/sqlite.zip"
           Expand-Archive "temp_libs/sqlite.zip" -DestinationPath "temp_libs/sqlite" -Force
           Copy-Item "temp_libs/sqlite/*/*" "Winyl/src/sqlite3/sqlite3/src/" -Force
           msbuild Winyl/src/sqlite3/sqlite3.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
 
           # 2. pugixml
-          Invoke-WebRequest -Uri "https://github.com" -OutFile "temp_libs/pugi.zip"
+          Invoke-WebRequest -Uri ($p + "https://github.com") -OutFile "temp_libs/pugi.zip"
           Expand-Archive "temp_libs/pugi.zip" -DestinationPath "temp_libs/pugi" -Force
           Copy-Item "temp_libs/pugi/src/*" "Winyl/src/pugixml/" -Force
           $cfg = Get-Content "Winyl/src/pugixml/pugiconfig.hpp" -Raw
@@ -40,7 +41,7 @@ jobs:
           Set-Content "Winyl/src/pugixml/pugiconfig.hpp" $cfg
 
           # 3. TagLib
-          Invoke-WebRequest -Uri "https://github.com" -OutFile "temp_libs/taglib.zip"
+          Invoke-WebRequest -Uri ($p + "https://github.com") -OutFile "temp_libs/taglib.zip"
           Expand-Archive "temp_libs/taglib.zip" -DestinationPath "temp_libs/taglib" -Force
           $tlSrc = (Get-ChildItem "temp_libs/taglib" -Directory)[0].FullName
           $id3 = Get-Content "$tlSrc/taglib/mpeg/id3v2/id3v2tag.cpp" -Raw
@@ -58,8 +59,7 @@ jobs:
             "bassalac24.zip", "bassflac24.zip", "bassopus24.zip", "basswm24.zip", "basswv24.zip"
           )
           foreach ($f in $bassFiles) {
-            $u = "https://un4seen.com" + $f
-            Invoke-WebRequest -Uri $u -OutFile "temp_libs/$f"
+            Invoke-WebRequest -Uri ($p + "https://un4seen.com" + $f) -OutFile "temp_libs/$f"
             $dest = "temp_libs/b_$([IO.Path]::GetFileNameWithoutExtension($f))"
             Expand-Archive "temp_libs/$f" -DestinationPath $dest -Force
             Get-ChildItem $dest -Recurse -Filter *.h | Copy-Item -Destination "Winyl/src/bass/" -Force

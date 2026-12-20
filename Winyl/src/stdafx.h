@@ -1,3 +1,5 @@
+﻿#include <string>
+#include <vector>
 /*  This file is part of Winyl Player source code.
     Copyright (C) 2008-2018, Alex Kras. <winylplayer@gmail.com>
 
@@ -200,3 +202,4 @@ extern FutureWin* futureWin;
 #define CMD_SHUFFLE_REV  243 // Toggle shuffle state
 #define CMD_GET_RATING   250 // Get playing track rating
 #define CMD_SET_RATING   251 // Set playing track rating
+

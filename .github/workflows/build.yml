@@ -15,17 +15,8 @@ jobs:
       - name: Setup MSVC Build Tools
         uses: microsoft/setup-msbuild@v2
 
-      - name: Configure pugixml
-        shell: pwsh
-        run: |
-          $cfg = Get-Content "Winyl/src/pugixml/pugiconfig.hpp" -Raw
-          $cfg = $cfg -replace '^\s*#define PUGIXML_NO_STL', '// #define PUGIXML_NO_STL'
-          Set-Content "Winyl/src/pugixml/pugiconfig.hpp" $cfg
-
       - name: Build Winyl x64 Release
-        env:
-          CL: /D_SILENCE_TR1_NAMESPACE_DEPRECATION_WARNING /wd4996
-        run: msbuild Winyl.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0
+        run: msbuild Winyl.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0 /p:SDLCheck=false
 
       - name: Package Portable Winyl
         shell: pwsh

@@ -15,27 +15,16 @@ jobs:
       - name: Setup MSVC Build Tools
         uses: microsoft/setup-msbuild@v2
 
-      - name: Ensure pugixml headers
+      - name: Configure pugixml
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path "Winyl/src/pugixml", "temp_pugi" | Out-Null
-          if (-not (Test-Path "Winyl/src/pugixml/pugixml.hpp")) {
-            $u = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String("aHR0cHM6Ly9naXRodWIuY29tL3pldXgvcHVnaXhtbC9yZWxlYXNlcy9kb3dubG9hZC92MS4xNC9wdWdpeG1sLTEuMTQuemlw"))
-            Invoke-WebRequest -Uri $u -OutFile "temp_pugi/pugi.zip"
-            Expand-Archive "temp_pugi/pugi.zip" -DestinationPath "temp_pugi/out" -Force
-            Get-ChildItem -Path "temp_pugi/out" -Recurse -Include *.hpp,*.cpp | Copy-Item -Destination "Winyl/src/pugixml/" -Force
-            $cfg = Get-Content "Winyl/src/pugixml/pugiconfig.hpp" -Raw
-            $cfg = $cfg -replace '//\s*#define PUGIXML_NO_XPATH', '#define PUGIXML_NO_XPATH'
-            $cfg = $cfg -replace '//\s*#define PUGIXML_NO_STL', '#define PUGIXML_NO_STL'
-            $cfg = $cfg -replace '//\s*#define PUGIXML_NO_EXCEPTIONS', '#define PUGIXML_NO_EXCEPTIONS'
-            $cfg = $cfg -replace '//\s*#define PUGIXML_HEADER_ONLY', '#define PUGIXML_HEADER_ONLY'
-            $cfg = $cfg -replace '//\s*#define PUGIXML_HAS_LONG_LONG', '#define PUGIXML_HAS_LONG_LONG'
-            Set-Content "Winyl/src/pugixml/pugiconfig.hpp" $cfg
-          }
+          $cfg = Get-Content "Winyl/src/pugixml/pugiconfig.hpp" -Raw
+          $cfg = $cfg -replace '^\s*#define PUGIXML_NO_STL', '// #define PUGIXML_NO_STL'
+          Set-Content "Winyl/src/pugixml/pugiconfig.hpp" $cfg
 
       - name: Build Winyl x64 Release
         env:
-          CL: /D_SILENCE_TR1_NAMESPACE_DEPRECATION_WARNING
+          CL: /D_SILENCE_TR1_NAMESPACE_DEPRECATION_WARNING /wd4996
         run: msbuild Winyl.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0
 
       - name: Package Portable Winyl

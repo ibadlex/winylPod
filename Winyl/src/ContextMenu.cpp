@@ -682,3 +682,4 @@ bool ContextMenu::MeasureDrawTrayMenuXP(bool isMeasure, LPARAM lParam)
 
 	return false;
 }
+

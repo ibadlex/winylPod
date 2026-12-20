@@ -18,10 +18,13 @@ jobs:
       - name: Unpack Libraries
         shell: pwsh
         run: |
-          $pkg = Get-ChildItem -Recurse -Filter "libs.bin" | Select-Object -First 1
-          if (-not $pkg) { throw "Файл libs.bin не найден! Нажмите Commit changes после загрузки." }
-          Copy-Item $pkg.FullName -Destination "temp_libs.zip" -Force
-          Expand-Archive -Path "temp_libs.zip" -DestinationPath "Winyl/src/" -Force
+          $ErrorActionPreference = "Stop"
+          foreach ($name in @("sqlite3.bin", "pugixml.bin", "taglib.bin")) {
+            $pkg = Get-ChildItem -Recurse -Filter $name | Select-Object -First 1
+            if (-not $pkg) { throw "Файл $name не найден! Проверьте, что он появился в списке файлов репозитория." }
+            Copy-Item $pkg.FullName -Destination "temp_$name.zip" -Force
+            Expand-Archive -Path "temp_$name.zip" -DestinationPath "Winyl/src/" -Force
+          }
 
       - name: Build Winyl x64 Release
         run: msbuild Winyl.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0
